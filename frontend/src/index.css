@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+.react-calendar {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+}
+
+.react-calendar__tile--active {
+  background: #0d9488 !important;
+}
+
+.react-calendar__tile:enabled:hover {
+  background-color: #ccfbf1;
+}
+
+.react-calendar__month-view__days__day--weekend {
+  color: inherit;
+}
+
+.react-calendar__month-view__weekdays__weekday abbr {
+  color: #374151;
+  text-decoration: none;
+}
+
+.react-calendar__tile.calendar-sunday {
+  color: #dc2626;
+}
+
+.react-calendar__tile--active.calendar-sunday {
+  color: #ffffff;
+}
