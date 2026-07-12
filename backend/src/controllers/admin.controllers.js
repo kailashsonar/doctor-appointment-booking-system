@@ -59,7 +59,7 @@ export const approveDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findByIdAndUpdate(
     req.params.id,
     { approvalStatus: "approved", approvedAt: new Date(), approvedBy: req.user._id },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).populate("userId", "-password");
 
   if (!doctor) throw new AppError("Doctor not found", 404);
@@ -71,7 +71,7 @@ export const rejectDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findByIdAndUpdate(
     req.params.id,
     { approvalStatus: "rejected", approvedAt: null, approvedBy: null },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).populate("userId", "-password");
 
   if (!doctor) throw new AppError("Doctor not found", 404);

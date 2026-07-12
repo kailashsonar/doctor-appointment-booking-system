@@ -3,9 +3,9 @@ import multer from "multer";
 import AppError from "../utils/AppError.js";
 
 const errorMiddleware = (err, req, res, next) => {
-    if (process.env.NODE_ENV !== "production") {
-        console.error(err);
-    }
+    // if (process.env.NODE_ENV !== "production") {
+    //     console.error(err);
+    // }
 
     if (err instanceof multer.MulterError) {
         return res.status(400).json({ success: false, message: err.message });
