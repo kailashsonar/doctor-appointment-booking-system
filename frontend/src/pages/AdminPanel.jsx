@@ -18,6 +18,38 @@ const statusColor = {
   client_cancelled: 'bg-amber-50 text-amber-700',
 };
 
+const Pagination = ({ currentPage, totalPages, onPageChange }) => (
+  <div className="mt-4 flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      onClick={() => onPageChange(currentPage - 1)}
+      disabled={currentPage === 1}
+      className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      Previous
+    </button>
+    {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+      <button
+        key={page}
+        type="button"
+        onClick={() => onPageChange(page)}
+        aria-current={page === currentPage ? 'page' : undefined}
+        className={`rounded-md border px-3 py-1.5 text-sm ${page === currentPage ? 'border-gray-950 bg-gray-950 text-white' : 'border-gray-300 text-gray-700'}`}
+      >
+        {page}
+      </button>
+    ))}
+    <button
+      type="button"
+      onClick={() => onPageChange(currentPage + 1)}
+      disabled={currentPage === totalPages}
+      className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      Next
+    </button>
+  </div>
+);
+
 const AdminPanel = () => {
   const [analytics, setAnalytics] = useState(null);
   const [doctors, setDoctors] = useState([]);
@@ -25,6 +57,12 @@ const AdminPanel = () => {
   const [users, setUsers] = useState([]);
   const [doctorFilter, setDoctorFilter] = useState('');
   const [userFilter, setUserFilter] = useState('CLIENT');
+  const [doctorPage, setDoctorPage] = useState(1);
+  const [appointmentPage, setAppointmentPage] = useState(1);
+  const [userPage, setUserPage] = useState(1);
+  const [doctorTotalPages, setDoctorTotalPages] = useState(1);
+  const [appointmentTotalPages, setAppointmentTotalPages] = useState(1);
+  const [userTotalPages, setUserTotalPages] = useState(1);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -33,20 +71,23 @@ const AdminPanel = () => {
     try {
       const [analyticsRes, doctorsRes, appointmentsRes, usersRes] = await Promise.all([
         getAdminAnalytics(),
-        getAdminDoctors(1, doctorFilter),
-        getAdminAppointments(1),
-        getAdminUsers(1, userFilter),
+        getAdminDoctors(doctorPage, doctorFilter),
+        getAdminAppointments(appointmentPage),
+        getAdminUsers(userPage, userFilter),
       ]);
       setAnalytics(analyticsRes.data.data);
       setDoctors(doctorsRes.data.data || []);
       setAppointments(appointmentsRes.data.data || []);
       setUsers(usersRes.data.data || []);
+      setDoctorTotalPages(doctorsRes.data.totalPages || 1);
+      setAppointmentTotalPages(appointmentsRes.data.totalPages || 1);
+      setUserTotalPages(usersRes.data.totalPages || 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load admin panel.');
     } finally {
       setLoading(false);
     }
-  }, [doctorFilter, userFilter]);
+  }, [appointmentPage, doctorFilter, doctorPage, userFilter, userPage]);
 
   useEffect(() => {
     // Loading remote data is the synchronization this effect owns.
@@ -98,7 +139,7 @@ const AdminPanel = () => {
       <section className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-gray-950">Doctors</h2>
-          <select value={doctorFilter} onChange={(e) => setDoctorFilter(e.target.value)} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
+          <select value={doctorFilter} onChange={(e) => { setDoctorFilter(e.target.value); setDoctorPage(1); }} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
             <option value="">All</option>
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
@@ -130,6 +171,7 @@ const AdminPanel = () => {
           ))}
           {doctors.length === 0 && <p className="text-sm text-gray-500">No doctors found.</p>}
         </div>
+        <Pagination currentPage={doctorPage} totalPages={doctorTotalPages} onPageChange={setDoctorPage} />
       </section>
 
       <section className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
@@ -153,12 +195,13 @@ const AdminPanel = () => {
           ))}
           {appointments.length === 0 && <p className="text-sm text-gray-500">No appointments yet.</p>}
         </div>
+        <Pagination currentPage={appointmentPage} totalPages={appointmentTotalPages} onPageChange={setAppointmentPage} />
       </section>
 
       <section className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-gray-950">Accounts</h2>
-          <select value={userFilter} onChange={(e) => setUserFilter(e.target.value)} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
+          <select value={userFilter} onChange={(e) => { setUserFilter(e.target.value); setUserPage(1); }} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
             <option value="">All</option>
             <option value="CLIENT">Patients</option>
             <option value="DOCTOR">Doctors</option>
@@ -181,6 +224,7 @@ const AdminPanel = () => {
           ))}
           {users.length === 0 && <p className="text-sm text-gray-500">No accounts found.</p>}
         </div>
+        <Pagination currentPage={userPage} totalPages={userTotalPages} onPageChange={setUserPage} />
       </section>
     </div>
   );
