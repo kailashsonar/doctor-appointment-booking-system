@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import ProtectedRoute from '../components/ProtectedRoute';
 import Login from '../pages/Login';
@@ -9,6 +9,7 @@ import DoctorProfile from '../pages/DoctorProfile';
 import DoctorBooking from '../pages/DoctorBooking';
 import HomeRedirect from './HomeRedirect';
 import AdminPanel from '../pages/AdminPanel';
+import NotFound from '../pages/NotFound';
 
 export const router = createBrowserRouter([
   {
@@ -51,7 +52,7 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: '*', element: <Navigate to="/doctors" replace /> },
+      { path: '*', element: <NotFound /> },
     ],
   },
 ]);
