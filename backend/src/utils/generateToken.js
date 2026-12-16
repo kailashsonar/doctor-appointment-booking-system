@@ -1,5 +1,16 @@
 import jwt from "jsonwebtoken";
 
+export const getAccessTokenCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: 60 * 60 * 1000
+    };
+};
+
 const generateToken = (user) => {
     const accessToken = jwt.sign(
         { _id: user._id, role: user.role },
@@ -7,14 +18,7 @@ const generateToken = (user) => {
         { expiresIn: "1h" }
     );
 
-    const cookieOptions = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 1000
-    };
-
-    return { accessToken, cookieOptions };
+    return { accessToken, cookieOptions: getAccessTokenCookieOptions() };
 };
 
 export default generateToken;

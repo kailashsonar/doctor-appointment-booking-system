@@ -3,7 +3,7 @@ import { Doctor } from "../models/doctor.model.js";
 import { User } from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import generateToken from "../utils/generateToken.js";
+import generateToken, { getAccessTokenCookieOptions } from "../utils/generateToken.js";
 
 const publicUser = (user) => ({
     _id: user._id,
@@ -100,9 +100,8 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-    const cookieOptions = { httpOnly: true, secure: true };
     res
         .status(200)
-        .clearCookie("accessToken", cookieOptions)
+        .clearCookie("accessToken", getAccessTokenCookieOptions())
         .json({ success: true, message: "Logout successful" });
 });
