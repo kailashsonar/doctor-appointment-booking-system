@@ -192,7 +192,7 @@ const DoctorBooking = () => {
   })();
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">Book an Appointment</h1>
 
       {error && (
@@ -202,8 +202,8 @@ const DoctorBooking = () => {
         <div className="mb-4 rounded-md bg-green-50 px-4 py-3 text-sm text-green-700">{success}</div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+        <div className="min-w-0 space-y-4">
           <h2 className="text-lg font-semibold text-gray-900">Doctors</h2>
           {loadingDoctors ? (
             <p className="text-gray-600">Loading doctors...</p>
@@ -211,7 +211,7 @@ const DoctorBooking = () => {
             <p className="text-gray-600">No doctors available.</p>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2">
                 {doctors.map((doctor) => (
                   <DoctorCard
                     key={doctor._id}
@@ -251,7 +251,7 @@ const DoctorBooking = () => {
           )}
         </div>
 
-        <div className="rounded-lg bg-white p-6 shadow-md">
+        <div className="min-w-0 rounded-lg bg-white p-4 shadow-md sm:p-6">
           {selectedDoctor ? (
             <div className="space-y-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -289,7 +289,7 @@ const DoctorBooking = () => {
                     if (date.getDay() === 0) classes.push('calendar-sunday');
                     return classes.join(' ') || null;
                   }}
-                  className="mx-auto w-full max-w-sm rounded-md border border-gray-200"
+                  className="mx-auto w-full min-w-0 max-w-full rounded-md border border-gray-200 sm:max-w-sm"
                 />
               </div>
 
