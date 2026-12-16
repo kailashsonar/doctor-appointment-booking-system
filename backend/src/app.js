@@ -17,7 +17,17 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(cors());
+
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || "http://localhost:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim());
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+}));
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);
